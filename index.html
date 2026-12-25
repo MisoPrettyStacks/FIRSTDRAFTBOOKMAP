@@ -22,10 +22,6 @@ em.n{color:var(--m);font-size:11px;font-style:normal;font-weight:400;text-transf
 .bar{height:12px;border-radius:6px;background:linear-gradient(90deg,#17222e,#103864,#1870a8,#d6c43a,#e85030,#ffece6)}
 .bl{display:flex;justify-content:space-between;color:var(--m);font-size:11px}
 #sum{margin:8px 12px 0;padding:8px 12px;background:#17304d;border:1px solid #2f5282;border-radius:8px;line-height:1.5}
-#kcall{margin:8px 12px 0;padding:10px 14px;background:#0f2438;border:2px solid #2f5282;border-radius:10px;line-height:1.45}
-#kcall .big{font-size:26px;font-weight:800;letter-spacing:.02em}
-#kcall .sub{font-size:14px;color:var(--t)}
-#kcall .sm{font-size:12px;color:var(--m)}
 #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:8px 12px}
 .card{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:6px 10px;cursor:help}
 .card small{color:var(--m);display:block}.card b{font-size:16px}
@@ -81,7 +77,6 @@ footer{padding:4px 12px 10px;color:var(--m);font-size:11px}
 <li>No chart can predict the future. Only risk money you can afford to lose.</li></ul></div>
 <div><h4>Mini dictionary</h4><p><b>XRP</b>: a cryptocurrency. <b>USD</b>: US dollars. <b>Buy offer (bid)</b>: an offer to buy at a set price. <b>Sell offer (ask)</b>: an offer to sell at a set price. <b>Price gap (spread)</b>: gap between best buy and best sell price. <b>Wall</b>: a big pile of offers at one price. <b>Level 2</b>: all offers added up at each price. <b>Level 3</b>: every single offer separately. <b>Whale</b>: someone moving a lot of money. <b>Liquidity</b>: how easy it is to trade without moving the price. <b>Imbalance</b>: how lopsided buyers vs sellers are. <b>Basis point</b>: 0.01%. <b>Aggressive trade</b>: buying or selling right now at whatever price is there. <b>Market order</b>: same thing. <b>Limit order</b>: you choose the price and wait. <b>CVD / net flow</b>: rushed buying minus rushed selling. <b>Spoofing</b>: placing big fake offers to fool others, then cancelling them. <b>COB / SVP</b>: current order book / session volume profile.</p></div>
 </div></details>
-<div id="kcall"><div class="big">🎯 Kalshi call: loading…</div><div class="sub">Reading live KXXRP15M strike, spot, fair chance.</div><div class="sm">Paper only · Collecting · not proven</div></div>
 <div id="sum">Connecting to live data…</div>
 <section id="stats"></section>
 <main>
@@ -304,50 +299,4 @@ function hover(){
   T(txt)}
 function PW_(t){const v=S.v;return v.PW-(Date.now()-t.t)/1000*v.cw}
 size();
-
-// ---- decisive Kalshi above/below call + plain breakdown
-let KM=null,KMT=0;
-const Phi=z=>0.5*(1+Math.tanh(z*0.7978845608*(1+0.044715*z*z))); // approx normal CDF
-async function fetchKalshi(){try{const r=await fetch('https://kalshi-xrp-proxy.angelicadotperez.workers.dev/');const j=await r.json();const ms=(j.markets||[]).filter(m=>m.status==='active'||m.status==='open');ms.sort((a,b)=>new Date(a.close_time)-new Date(b.close_time));if(ms[0]){KM=ms[0];KMT=Date.now()}}catch(e){}}
-fetchKalshi();setInterval(fetchKalshi,10000);
-function renderK(){
- const el=$('kcall');if(!el)return;
- if(!KM||!S.mid){el.innerHTML='<div class="big">🎯 Kalshi call: loading…</div><div class="sub">Reading live KXXRP15M strike + spot. If this stays, Kalshi feed is unreachable — no number faked.</div>';return}
- const now=Date.now(),strike=KM.floor_strike,spot=S.mid,mins=Math.max(0,(new Date(KM.close_time)-now)/60000);
- const bp=(spot/strike-1)*1e4;
- // volatility: 1s mid log-returns from cols -> per-minute sigma
- let sig=0;const cs=S.cols.slice(-300);if(cs.length>20){const rs=[];for(let i=1;i<cs.length;i++)rs.push(Math.log(cs[i].mid/cs[i-1].mid));const mu=rs.reduce((a,b)=>a+b,0)/rs.length;sig=Math.sqrt(rs.reduce((a,b)=>a+(b-mu)*(b-mu),0)/rs.length)*Math.sqrt(60)}
- sig=Math.max(sig||0,0.0005);
- const tau=Math.max(mins,0.2),z=Math.log(spot/strike)/(sig*Math.sqrt(tau)),modelUp=Phi(z);const mktUp=((+KM.yes_bid_dollars)+(+KM.yes_ask_dollars))/2;const fairUp=0.25*modelUp+0.75*mktUp;
- const yAsk=+KM.yes_ask_dollars*100,yBid=+KM.yes_bid_dollars*100,nAsk=+KM.no_ask_dollars*100,nBid=+KM.no_bid_dollars*100;
- const fee=p=>Math.ceil(0.07*(p/100)*(1-p/100)*100)/100; // Kalshi taker fee cents/contract approx
- const up=fairUp>=0.5,side=up?'UP':'DOWN',fair=(up?fairUp:1-fairUp)*100,ask=up?yAsk:nAsk,bid=up?yBid:nBid;
- const edge=fair-ask-fee(ask),cap=Math.min(ask+3,Math.floor(fair-fee(ask)));
- // activity: 5m net flow + imbalance
- let net=0;for(const t of S.tr)if(now-t.t<3e5)net+=(t.s==='buy'?1:-1)*t.p*t.q;
- const imbTxt=$('s_imb')?$('s_imb').textContent:'';const imb=parseFloat(imbTxt)||50;
- const actOk=up?(net>0||imb>52):(net<0||imb<48),actBad=up?(net<0&&imb<48):(net>0&&imb>52);
- // history: 5m spot pace + floor/ceiling position
- const old=S.cols.find(c=>now-c.t>=29e4)||S.cols[0];const pace=old?((spot/old.mid-1)*1e4)/Math.max(1,(now-old.t)/60000):0;
- const histOk=up?pace>0.3:pace<-0.3,histBad=up?pace<-0.3:pace>0.3;
- // math: edge after fee + fair vs ask
- const mathOk=edge>=2,mathBad=edge<0;
- const checks=[['Activity',actOk,actBad,`net flow 5m ${net>=0?'+':'−'}$${fm(Math.abs(net))}, buyers ${imb.toFixed(0)}%`],
-  ['History',histOk,histBad,`spot pace ${pace>=0?'+':''}${pace.toFixed(1)}bp/min over ~5m`],
-  ['Math',mathOk,mathBad,`fair ${fair.toFixed(0)}% vs ask ${ask.toFixed(0)}¢, edge ${edge>=0?'+':''}${edge.toFixed(1)}¢ after fee`]];
- const align=checks.filter(c=>c[1]).length;
- const spread=ask-bid,late=mins<1.5,rich=ask>65;
- const buy=align>=2&&!late&&!rich&&spread<=4&&edge>0;
- const verdict=buy?`PAPER BUY ${side} ${side==='UP'?'↑':'↓'}${align===3?' — STRONGEST 3/3':''}`:`WAIT — lean ${side}, alignment ${align}/3`;
- const why=[];if(align<2)why.push('alignment under 2/3');if(late)why.push('under 1.5m left');if(rich)why.push('ask over 65¢, no room to 80');if(spread>4)why.push('spread wide');if(edge<=0)why.push('no edge after fee');
- const inv=up?strike*(1-15/1e4):strike*(1+15/1e4);
- const col=buy?(up?'var(--g)':'var(--r)'):'#ffb454';
- el.innerHTML=`<div class="big" style="color:${col}">🎯 ${verdict}</div>
- <div class="sub"><b>${side} fair chance ${fair.toFixed(0)}%</b> · market ask ${ask.toFixed(0)}¢ / bid ${bid.toFixed(0)}¢ · edge ${edge>=0?'+':''}${edge.toFixed(1)}¢ after fee · entry cap ${cap}¢ · target 80¢ · invalidation spot ${up?'under':'over'} $${fp(inv)}</div>
- <div class="sub">Alignment ${align}/3 — ${checks.map(c=>`${c[1]?'✓':c[2]?'✗':'○'} ${c[0]}`).join(' · ')}${buy?'':' · WAIT: '+why.join(', ')}</div>
- <div class="sm"><b>Where the number comes from:</b> spot $${fp(spot)} (Kraken mid, proxy not RTI) vs Kalshi strike $${fp(strike)} = ${bp>=0?'+':''}${bp.toFixed(1)}bp ${bp>=0?'above':'below'} · ${mins.toFixed(1)}m left · volatility σ ${(sig*1e4).toFixed(1)}bp/min · z = ln(spot/strike)/(σ√time) = ${z.toFixed(2)} · model UP = Φ(z) = ${(modelUp*100).toFixed(0)}%, blended 25% model + 75% market = UP ${(fairUp*100).toFixed(0)}% / DOWN ${((1-fairUp)*100).toFixed(0)}%</div>
- <div class="sm"><b>Each check:</b> ${checks.map(c=>`${c[1]?'✓':c[2]?'✗':'○'} ${c[0]} — ${c[3]}`).join(' · ')}</div>
- <div class="sm"><b>Market comparison:</b> Kalshi UP ${yBid.toFixed(0)}/${yAsk.toFixed(0)}¢, DOWN ${nBid.toFixed(0)}/${nAsk.toFixed(0)}¢ — market says UP ~${yAsk.toFixed(0)}%, our fair ${(fairUp*100).toFixed(0)}%. Difference is the edge; market may know more. Paper only · Collecting · 2/3 buys, 3/3 strongest · updated ${Math.round((now-KMT)/1000)}s ago</div>`;
-}
-setInterval(renderK,1000);
 </script></body></html>
