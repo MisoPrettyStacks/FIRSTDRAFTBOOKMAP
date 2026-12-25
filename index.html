@@ -74,18 +74,8 @@ aside{flex:0 1 470px;width:470px}
 @media(max-width:1250px){aside{flex-basis:400px;width:400px}}
 @media(max-width:900px){aside{width:100%;flex:none}#feed{max-height:none}}
 
-/* bigger two-row toolbar, no cutoff */
-header{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px;font-size:17px}
-.hrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;width:100%}
-h1{font-size:24px}
-.pill{font-size:17px;padding:6px 16px}
-.ctl{font-size:17px;gap:8px}
-em.n{font-size:14px}
-select,input,button{font-size:17px;padding:8px 12px;border-radius:8px}
-input[type=range]{width:180px;height:28px}
-input[type=number]{width:130px}
-input[type=checkbox]{width:22px;height:22px}
-#pause{font-size:17px;padding:8px 22px}
+
+header{flex-direction:column;align-items:stretch}.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;width:100%}
 
 /* liquidity definition row fully visible bigger */
 #intro{max-height:none;overflow:visible;font-size:16px;line-height:1.6}
@@ -94,6 +84,12 @@ input[type=checkbox]{width:22px;height:22px}
 #intro .dict p{max-width:100%}
 .hmh{font-size:15px;flex-wrap:wrap;overflow-wrap:anywhere}
 .hmh>span,.lg{font-size:14px}
+
+/* simple-words section under toolbar bigger fully visible */
+#sum{font-size:19px;line-height:1.65;padding:14px 18px;overflow-wrap:anywhere;max-width:100%}
+#intro{font-size:17px}
+#stats .card b{font-size:20px}
+#stats .card small{font-size:14px}
 </style></head><body>
 <header>
 <div class="hrow">
