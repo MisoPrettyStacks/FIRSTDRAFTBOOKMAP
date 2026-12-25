@@ -63,7 +63,7 @@ footer{padding:4px 12px 10px;color:var(--m);font-size:11px}
 <details id="intro" open><summary>👋 Start here: how to read this in 1 minute (click to hide or show)</summary>
 <div class="g">
 <div><h4>The idea</h4><p>People who want to buy or sell XRP leave offers on an exchange and wait. Like “I’ll buy at $2.00” or “I’ll sell at $2.10”. All the waiting offers together are the <b>order book</b>. This page draws them as a picture.</p></div>
-<div><h4>The main picture</h4><ul><li><b>Sideways</b> = time. The right edge is now.</li><li><b>Up and down</b> = price.</li><li><b>Color</b> = only the significant big piles (top 20% by size). Tiny piles stay hidden/transparent. Yellow = a lot, red/white = a huge pile.</li><li><b>Thin line</b> = the real price.</li><li><b>Bubbles</b> = real trades by someone in a hurry. Teal = a buyer, pink = a seller. Bigger = more money.</li></ul><div class="bar"></div><div class="bl"><span>tiny piles hidden</span><span>only big piles colored</span></div></div>
+<div><h4>The main picture</h4><ul><li><b>Sideways</b> = time. The right edge is now.</li><li><b>Up and down</b> = price.</li><li><b>Color</b> = only the significant big piles (top 5% by size). Tiny piles stay hidden/transparent. Yellow = a big pile, red/white = a huge pile. Blue/small piles are hidden.</li><li><b>Thin line</b> = the real price.</li><li><b>Bubbles</b> = real trades by someone in a hurry. Teal = a buyer, pink = a seller. Bigger = more money.</li></ul><div class="bar"></div><div class="bl"><span>tiny piles hidden</span><span>only big piles colored</span></div></div>
 <div><h4>The side panels</h4><ul><li><b>COB</b> = offers waiting <i>right now</i> (green = buy, red = sell).</li><li><b>SVP</b> = what actually traded at each price since you opened the page. Long bars = a busy price.</li><li><b>SVP Delta</b> = buying minus selling at each price. Right/green = buyers won there, left/red = sellers.</li><li><b>Bottom bars</b> = rushed buying (green) and selling (red) each second. <b>CVD line</b> = running total of buying minus selling.</li></ul></div>
 <div><h4>Why it helps</h4><ul><li>A bright patch <b>under</b> the price = lots of buyers waiting. Price often slows or bounces. Called a <b>floor</b>.</li><li>A bright patch <b>over</b> the price = lots of sellers waiting. Called a <b>ceiling</b>.</li><li>Offers can be cancelled any second. Treat them as clues, not promises.</li><li><b>White notes on the chart</b> point out the important things. Turn them off with “Notes on chart”.</li><li>Hover your mouse over <b>anything</b> for a simple explanation.</li></ul></div>
 <div><h4>If you have a small account</h4><ul>
@@ -81,7 +81,7 @@ footer{padding:4px 12px 10px;color:var(--m);font-size:11px}
 <main>
 <div id="hmw"><div class="hmh">
 <b data-tip="Each column is a snapshot of all waiting offers, taken once per second. Together they show how piles of offers appear, move and disappear over about 15 minutes.">Picture of waiting offers over time <em class="n">(Level 2 liquidity heatmap)</em></b>
-<span class="lg" data-tip="Color key. Only significant big piles are colored (top 20% by size); tiny piles stay hidden/transparent. Teal/yellow = a lot. Red/white = the biggest piles."><span>tiny hidden</span><i class="bar"></i><span>big piles only</span></span>
+<span class="lg" data-tip="Color key. Only significant big piles are colored (top 5% by size); tiny piles stay hidden/transparent. Yellow = a big pile. Red/white = the biggest piles. Blue/small piles are hidden."><span>tiny hidden</span><i class="bar"></i><span>big piles only</span></span>
 <span data-tip="Bubbles are real trades from people in a hurry (market orders) on Kraken. Teal = a buyer pushed price up. Pink = a seller pushed price down. Bigger bubble = more money.">○ teal = someone bought · ○ pink = someone sold · line = price</span></div>
 <div id="hm"><canvas id="c"></canvas><canvas id="o"></canvas></div></div>
 <aside>
@@ -201,8 +201,8 @@ function draw(){
   cx.fillStyle='#16212d';cx.fillRect(0,0,W,H);
   S.cache=S.cols.map(c=>{const r=new Float32Array(rows),d=c.d;for(let i=0;i<d.length;i+=2){const p=d[i];if(p<lo||p>=hi)continue;r[(p-lo)/(hi-lo)*rows|0]+=p*d[i+1]}return r});
   const vals=[];for(const r of S.cache)for(let i=0;i<rows;i++)if(r[i]>0)vals.push(r[i]);vals.sort((a,b)=>a-b);const mx=vals[vals.length*.985|0]||1;S.mx=mx;
-  const thr=vals.length?vals[Math.min(vals.length-1,vals.length*.8|0)]:0;S.thr=thr;
-  S.cache.forEach((r,ci)=>{const x=X(ci);for(let i=0;i<rows;i++){const v=r[i];if(v<thr||v<=0)continue;const k=Math.min(1,Math.pow(Math.max(0,(v-thr)/Math.max(1,mx-thr)),g));cx.fillStyle=LUT[Math.max(46,k*255|0)];cx.fillRect(x,PH-(i+1)*rh,cw+.6,rh+.4)}});
+  const thr=vals.length?vals[Math.min(vals.length-1,vals.length*.95|0)]:0;S.thr=thr;
+  S.cache.forEach((r,ci)=>{const x=X(ci);for(let i=0;i<rows;i++){const v=r[i];if(v<thr||v<=0)continue;const k=Math.min(1,Math.pow(Math.max(0,(v-thr)/Math.max(1,mx-thr)),g));cx.fillStyle=LUT[Math.min(255,150+k*105|0)];cx.fillRect(x,PH-(i+1)*rh,cw+.6,rh+.4)}});
   cx.strokeStyle='rgba(230,237,245,.85)';cx.lineWidth=1;cx.beginPath();S.cols.forEach((c,i)=>{const x=X(i)+cw/2;i?cx.lineTo(x,Y(c.mid)):cx.moveTo(x,Y(c.mid))});cx.stroke();
   cx.save();cx.setLineDash([5,4]);cx.lineWidth=1;cx.strokeStyle='#f0504a';cx.beginPath();cx.moveTo(PW-90,Y(S.ba));cx.lineTo(PW,Y(S.ba));cx.stroke();cx.strokeStyle='#21c577';cx.beginPath();cx.moveTo(PW-90,Y(S.bb));cx.lineTo(PW,Y(S.bb));cx.stroke();cx.restore();
   for(const t of S.tr){const x=XT(t.t),y=Y(t.p);if(x<0||y<0||y>PH)continue;const r=Math.min(22,3+Math.sqrt(t.p*t.q)/6);
