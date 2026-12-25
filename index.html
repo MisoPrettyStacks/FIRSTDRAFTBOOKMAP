@@ -64,6 +64,15 @@ header{max-width:100%}
 @media(max-width:900px){main{flex-direction:column}aside{width:100%;flex:none}#stats{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}#kcall .big{font-size:21px}}
 @media(max-width:520px){#stats{grid-template-columns:1fr 1fr}main{padding:0 6px 8px}#kcall,#sum,#intro{margin-left:6px;margin-right:6px}header{padding:8px 6px}}
 
+
+/* wider readable side panel */
+aside{flex:0 1 470px;width:470px}
+#lad,#ts,#stay{font-size:13.5px}
+#feed{max-height:420px;font-size:12.5px}
+.box{padding:8px 10px}
+.srow{grid-template-columns:64px 76px 52px 1fr}
+@media(max-width:1250px){aside{flex-basis:400px;width:400px}}
+@media(max-width:900px){aside{width:100%;flex:none}#feed{max-height:none}}
 </style></head><body>
 <header>
 <h1>XRP/USD · Order Book Heatmap</h1>
