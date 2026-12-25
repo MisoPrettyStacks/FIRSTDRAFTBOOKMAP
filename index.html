@@ -36,6 +36,7 @@ aside{width:320px;display:flex;flex-direction:column;gap:8px}
 .box{background:var(--p);border:1px solid var(--b);border-radius:8px;padding:6px 8px;overflow:hidden}
 .box h3{margin:0 0 4px;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;cursor:help}
 #lad,#ts{font:12px ui-monospace,Menlo,monospace}
+#stay{font:12px ui-monospace,Menlo,monospace}.srow{display:grid;grid-template-columns:52px 62px 44px 1fr;gap:4px;padding:2px 4px;border-bottom:1px solid #243244}.sbar{height:6px;background:#243244;border-radius:3px;margin:2px 4px 4px}.sbar i{display:block;height:100%;border-radius:3px}
 .row{display:flex;justify-content:space-between;position:relative;padding:0 4px;height:17px;line-height:17px}
 .row i{position:absolute;right:0;top:1px;bottom:1px;opacity:.3;z-index:0}.row span{position:relative;z-index:1}
 .a{color:var(--r)}.bd{color:var(--g)}.a i{background:var(--r)}.bd i{background:var(--g)}
@@ -85,6 +86,7 @@ footer{padding:4px 12px 10px;color:var(--m);font-size:11px}
 <span data-tip="Bubbles are real trades from people in a hurry (market orders) on Kraken. Teal = a buyer pushed price up. Pink = a seller pushed price down. Bigger bubble = more money.">○ teal = someone bought · ○ pink = someone sold · line = price</span></div>
 <div id="hm"><canvas id="c"></canvas><canvas id="o"></canvas></div></div>
 <aside>
+<div class="box"><h3 data-tip="Big piles only: how much money is still staying at each big pile price, what percent of its biggest size remains, how much was eaten by trades vs pulled/cancelled (estimate), and how long it has been there.">Big piles — how much is staying</h3><div id="stay">Watching big piles…</div><div style="color:var(--m);font-size:11px">Eaten = traded through · Pulled = cancelled/fake (estimate)</div></div>
 <div class="box"><h3 data-tip="Every price where people are waiting to trade, from Kraken. Red rows on top = people wanting to SELL (higher prices). Green rows below = people wanting to BUY (lower prices). Longer bar = more money waiting. For you: if the rows nearest the middle are thin, a market order can slip to a worse price, so use a limit order.">Waiting offers list <em class="n">(order book, Level 2)</em></h3><div id="lad"></div></div>
 <div class="box"><h3 data-tip="Time and Sales: the latest real trades on Kraken, newest first. Green = a buyer in a hurry. Red = a seller in a hurry.">Trades as they happen <em class="n">(Time &amp; Sales)</em></h3><div id="ts"></div></div>
 <div class="box"><h3 data-tip="Level 3 = individual offers, one by one (Level 2 only shows totals per price). Source: Bitstamp, the only major exchange giving this free with no login. NEW = offer placed. CANCEL = removed (cancelled OR traded; the feed cannot tell which). CHG = size changed. Only offers above your whale amount are listed. For you: many big offers appearing and vanishing within seconds are usually bots, so do not base a trade on them.">Live offers, one by one <em class="n">(Level 3, from Bitstamp)</em></h3>
@@ -146,12 +148,33 @@ function addFeed(type,side,p,q,usd,life){
   d.dataset.tip=({NEW:'Someone just placed a new offer. It is now waiting in the order book.',CANCEL:'This offer disappeared: the person cancelled it, or it was matched and traded. The feed cannot tell which. '+(life!==null?'It lasted only '+(life/1000).toFixed(1)+' seconds. Big offers that vanish within seconds are often bots flashing or spoofing (placing fake walls to fool others), so do not treat them as real support or resistance.':''),CHG:'The person changed the size of this waiting offer.'})[type];
   d.innerHTML=`<span style="color:${c}">${type.padEnd(6,'\u00a0')}</span><span class="${side=='B'?'bd':'a'}">${side=='B'?'BUY ':'SELL'}</span> ${fp(p)} · ${fm(q)} XRP · <b>$${fm(usd)}</b>${usd>=4*+$('whale').value?' 🐋':''}${life!==null?' · '+(life/1000).toFixed(1)+'s':''}`;
   const f=$('feed');f.prepend(d);while(f.children.length>80)f.lastChild.remove()}
+
+// ---- big piles staying column
+const STAY=new Map();
+function updateStay(B,A,now,recent){
+ const minUsd=Math.max(50000,S.thr||0),seen=new Set();
+ const upd=(L,side)=>{for(const [pr,q] of L){const usd=pr*q;if(usd<minUsd)continue;const k=side+pr.toFixed(4);seen.add(k);
+   let e=STAY.get(k);if(!e){e={side,p:pr,first:now,peak:usd,cur:usd,last:usd,eaten:0,pulled:0,gone:0};STAY.set(k,e)}
+   if(e.gone){e.first=now;e.peak=usd;e.eaten=0;e.pulled=0;e.gone=0;e.last=usd}
+   e.peak=Math.max(e.peak,usd);
+   const shrink=Math.max(0,e.last-usd);
+   if(shrink>0){let tr=0;for(const t of recent)if(Math.abs(t.p-pr)<0.0002&&((side==='B'&&t.s==='sell')||(side==='S'&&t.s==='buy')))tr+=t.p*t.q;
+     const eat=Math.min(shrink,tr);e.eaten+=eat;e.pulled+=shrink-eat}
+   e.cur=usd;e.last=usd}};
+ upd(B,'B');upd(A,'S');
+ for(const [k,e] of STAY){if(!seen.has(k)&&!e.gone){const shrink=e.last;let tr=0;for(const t of recent)if(Math.abs(t.p-e.p)<0.0002&&((e.side==='B'&&t.s==='sell')||(e.side==='S'&&t.s==='buy')))tr+=t.p*t.q;const eat=Math.min(shrink,tr);e.eaten+=eat;e.pulled+=shrink-eat;e.cur=0;e.last=0;e.gone=now}
+   if(e.gone&&now-e.gone>10000)STAY.delete(k)}
+ const rows=[...STAY.values()].sort((x,y)=>y.cur-x.cur).slice(0,8);
+ $('stay').innerHTML=rows.length?rows.map(e=>{const pct=e.peak?Math.round(e.cur/e.peak*100):0,age=Math.round((now-e.first)/1000),c=e.side==='B'?'var(--g)':'var(--r)';
+  return `<div class="srow" data-tip="${e.side==='B'?'BUY floor':'SELL ceiling'} pile at $${fp(e.p)}. Peak $${fm(e.peak)}, staying $${fm(e.cur)} (${pct}%). Eaten $${fm(e.eaten)}, pulled $${fm(e.pulled)} (estimate). Age ${age}s."><span class="${e.side==='B'?'bd':'a'}">${e.side==='B'?'BUY':'SELL'} ${fp(e.p)}</span><span>$${fm(e.cur)} staying</span><span>${pct}% left</span><span>${age}s · eaten $${fm(e.eaten)} · pulled $${fm(e.pulled)}</span></div><div class="sbar"><i style="width:${pct}%;background:${c}"></i></div>`}).join(''):'No big piles right now.';
+}
+
 // ---- 1-second snapshot
 function tick(){
   if(!S.ready||!S.b.size||!S.a.size)return;
   const B=[...S.b].sort((x,y)=>y[0]-x[0]).slice(0,DEPTH),A=[...S.a].sort((x,y)=>x[0]-y[0]).slice(0,DEPTH);S.b=new Map(B);S.a=new Map(A);
   const bb=B[0][0],ba=A[0][0],mid=(bb+ba)/2,now=Date.now();S.mid=mid;S.bb=bb;S.ba=ba;
-  let bv=0,sv2=0;for(const t of S.tr)if(t.t>S.last)t.s==='buy'?bv+=t.q:sv2+=t.q;S.last=now;S.cvd+=bv-sv2;
+  let bv=0,sv2=0;const recentTr=S.tr.filter(t=>t.t>S.last);for(const t of recentTr)t.s==='buy'?bv+=t.q:sv2+=t.q;updateStay(B,A,now,recentTr);S.last=now;S.cvd+=bv-sv2;
   const arr=[];for(const [p,q] of B)if(p>mid*.95)arr.push(p,q);for(const [p,q] of A)if(p<mid*1.05)arr.push(p,q);
   S.cols.push({t:now,mid,d:new Float32Array(arr),bv,sv:sv2,cvd:S.cvd});if(S.cols.length>MAXC)S.cols.shift();
   S.ev=S.ev.filter(e=>now-e.t<60000);S.tr=S.tr.filter(t=>now-t.t<MAXC*1000);
