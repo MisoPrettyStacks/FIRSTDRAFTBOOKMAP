@@ -73,11 +73,27 @@ aside{flex:0 1 470px;width:470px}
 .srow{grid-template-columns:64px 76px 52px 1fr}
 @media(max-width:1250px){aside{flex-basis:400px;width:400px}}
 @media(max-width:900px){aside{width:100%;flex:none}#feed{max-height:none}}
+
+/* bigger two-row toolbar, no cutoff */
+header{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px;font-size:17px}
+.hrow{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;width:100%}
+h1{font-size:24px}
+.pill{font-size:17px;padding:6px 16px}
+.ctl{font-size:17px;gap:8px}
+em.n{font-size:14px}
+select,input,button{font-size:17px;padding:8px 12px;border-radius:8px}
+input[type=range]{width:180px;height:28px}
+input[type=number]{width:130px}
+input[type=checkbox]{width:22px;height:22px}
+#pause{font-size:17px;padding:8px 22px}
 </style></head><body>
 <header>
+<div class="hrow">
 <h1>XRP/USD · Order Book Heatmap</h1>
 <span class="pill" id="p1" data-tip="Level 2 feed (total size waiting at each price) plus trades, from Kraken (a crypto exchange). Green = working. Red = trying to reconnect.">Kraken L2 …</span>
 <span class="pill" id="p2" data-tip="Level 3 feed (every individual order placed, changed or cancelled) from Bitstamp (another exchange). Green = working. Red = trying to reconnect.">Bitstamp L3 …</span>
+</div>
+<div class="hrow">
 <label class="ctl" data-tip="How much price range the chart shows above and below today's price. ±1% means prices from 1% below to 1% above. Pick smaller to zoom in.">Zoom <em class="n">(price range)</em>
 <select id="rng"><option value=.005>±0.5%</option><option value=.01 selected>±1%</option><option value=.02>±2%</option><option value=.05>±5%</option></select></label>
 <label class="ctl" data-tip="Makes the big-pile colors brighter or dimmer. Only significant piles (top 20%) are colored; tiny piles stay hidden.">Brightness <em class="n">(contrast)</em>
@@ -86,6 +102,7 @@ aside{flex:0 1 470px;width:470px}
 <input id="whale" type="number" value="25000" step="5000" min="0"></label>
 <label class="ctl" data-tip="Shows or hides the white-text notes drawn on the chart. They point out big piles, offers that got pulled, and big rushed trades, in plain words."><input type="checkbox" id="notes" checked> Notes on chart</label>
 <button id="pause" data-tip="Freeze the picture so you can study it. Data keeps recording in the background; press Resume to catch up.">Pause</button>
+</div>
 </header>
 <details id="intro" open><summary>👋 Start here: how to read this in 1 minute (click to hide or show)</summary>
 <div class="g">
