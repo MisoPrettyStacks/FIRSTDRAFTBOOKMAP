@@ -86,6 +86,14 @@ input[type=range]{width:180px;height:28px}
 input[type=number]{width:130px}
 input[type=checkbox]{width:22px;height:22px}
 #pause{font-size:17px;padding:8px 22px}
+
+/* liquidity definition row fully visible bigger */
+#intro{max-height:none;overflow:visible;font-size:16px;line-height:1.6}
+#intro .g{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+#intro .dict{grid-column:1/-1;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
+#intro .dict p{max-width:100%}
+.hmh{font-size:15px;flex-wrap:wrap;overflow-wrap:anywhere}
+.hmh>span,.lg{font-size:14px}
 </style></head><body>
 <header>
 <div class="hrow">
@@ -118,7 +126,7 @@ input[type=checkbox]{width:22px;height:22px}
 <li><b>Fees matter more.</b> Add your exchange fee and the price gap, and compare with what you hope to earn.</li>
 <li><b>Your exchange may differ a little.</b> This shows Kraken and Bitstamp. Check your own price.</li>
 <li>No chart can predict the future. Only risk money you can afford to lose.</li></ul></div>
-<div><h4>Mini dictionary</h4><p><b>XRP</b>: a cryptocurrency. <b>USD</b>: US dollars. <b>Buy offer (bid)</b>: an offer to buy at a set price. <b>Sell offer (ask)</b>: an offer to sell at a set price. <b>Price gap (spread)</b>: gap between best buy and best sell price. <b>Wall</b>: a big pile of offers at one price. <b>Level 2</b>: all offers added up at each price. <b>Level 3</b>: every single offer separately. <b>Whale</b>: someone moving a lot of money. <b>Liquidity</b>: how easy it is to trade without moving the price. <b>Imbalance</b>: how lopsided buyers vs sellers are. <b>Basis point</b>: 0.01%. <b>Aggressive trade</b>: buying or selling right now at whatever price is there. <b>Market order</b>: same thing. <b>Limit order</b>: you choose the price and wait. <b>CVD / net flow</b>: rushed buying minus rushed selling. <b>Spoofing</b>: placing big fake offers to fool others, then cancelling them. <b>COB / SVP</b>: current order book / session volume profile.</p></div>
+<div class="dict"><h4>Mini dictionary</h4><p><b>XRP</b>: a cryptocurrency. <b>USD</b>: US dollars. <b>Buy offer (bid)</b>: an offer to buy at a set price. <b>Sell offer (ask)</b>: an offer to sell at a set price. <b>Price gap (spread)</b>: gap between best buy and best sell price. <b>Wall</b>: a big pile of offers at one price. <b>Level 2</b>: all offers added up at each price. <b>Level 3</b>: every single offer separately. <b>Whale</b>: someone moving a lot of money. <b>Liquidity</b>: how easy it is to trade without moving the price. <b>Imbalance</b>: how lopsided buyers vs sellers are. <b>Basis point</b>: 0.01%. <b>Aggressive trade</b>: buying or selling right now at whatever price is there. <b>Market order</b>: same thing. <b>Limit order</b>: you choose the price and wait. <b>CVD / net flow</b>: rushed buying minus rushed selling. <b>Spoofing</b>: placing big fake offers to fool others, then cancelling them. <b>COB / SVP</b>: current order book / session volume profile.</p></div>
 </div></details>
 <div id="sum">Connecting to live data…</div>
 <section id="stats"></section>
