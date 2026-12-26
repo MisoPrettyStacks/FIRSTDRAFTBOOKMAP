@@ -90,6 +90,11 @@ header{flex-direction:column;align-items:stretch}.hrow{display:flex;flex-wrap:wr
 #intro{font-size:17px}
 #stats .card b{font-size:20px}
 #stats .card small{font-size:14px}
+/* one dashed oval around money-waiting buy vs sell, VS between */
+.vs-wrap{grid-column:span 2;position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px;border:3px dashed #ffd166;border-radius:70px/50%;min-width:0}
+.vs-wrap .card{min-width:0}
+.vs-badge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:#ffd166;color:#111;font-weight:900;font-size:15px;line-height:1;padding:7px 8px;border-radius:50%;box-shadow:0 0 0 3px var(--bg,#0b1220)}
+@media(max-width:520px){.vs-wrap{grid-column:1/-1;padding:8px 10px;border-radius:44px/50%}}
 </style></head><body>
 <header>
 <div class="hrow">
@@ -167,7 +172,8 @@ ad:'A lot of money over the price means rises may stall. Very little means price
 bw:'Some traders set a buy offer just above a big floor and a stop-loss just under it. Floors can vanish, so never rely on one alone.',
 aw:'Some traders take profit just under a big ceiling. If price pushes through it with strong buying, that can show strength.',
 cvd:'Shows who is rushing right now. Green while price rises = real buying. Price rising while this is red can be a weak move, so be careful.'};
-$('stats').innerHTML=CARDS.map(c=>`<div class="card" data-tip="${c[3]}\n\n💡 For you: ${YOU[c[0]]}"><small>${c[1]} <em class="n">${c[2]}</em></small><b id="s_${c[0]}">–</b></div>`).join('');
+const cardHtml=c=>`<div class="card" data-tip="${c[3]}\n\n💡 For you: ${YOU[c[0]]}"><small>${c[1]} <em class="n">${c[2]}</em></small><b id="s_${c[0]}">–</b></div>`;
+$('stats').innerHTML=CARDS.slice(0,3).map(cardHtml).join('')+`<div class="vs-wrap" aria-label="Money waiting to buy versus money waiting to sell">${cardHtml(CARDS[3])}<span class="vs-badge">VS</span>${cardHtml(CARDS[4])}</div>`+CARDS.slice(5).map(cardHtml).join('');
 const sv=(k,v,c)=>{const e=$('s_'+k);e.textContent=v;e.style.color=c||''};
 // ---- sockets
 function conn(url,subs,fn,pill,name){const p=$(pill);let ws;
