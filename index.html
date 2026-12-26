@@ -113,6 +113,7 @@ header{flex-direction:column;align-items:stretch}.hrow{display:flex;flex-wrap:wr
 <label class="ctl" data-tip="Only single offers worth at least this many US dollars are listed in the live offers box. Very big ones are nicknamed whales. For you: whales can move price far more than a small account, so watching them helps you avoid trading against them.">Show orders over $ <em class="n">(“whales”)</em>
 <input id="whale" type="number" value="25000" step="5000" min="0"></label>
 <label class="ctl" data-tip="Shows or hides the white-text notes drawn on the chart. They point out big piles, offers that got pulled, and big rushed trades, in plain words."><input type="checkbox" id="notes" checked> Notes on chart</label>
+<button id="footprintBtn" data-tip="Open the XRP Footprint Chart in a popup window.">👣 Footprint Chart</button>
 <button id="pause" data-tip="Freeze the picture so you can study it. Data keeps recording in the background; press Resume to catch up.">Pause</button>
 </div>
 </header>
@@ -355,4 +356,111 @@ function hover(){
   T(txt)}
 function PW_(t){const v=S.v;return v.PW-(Date.now()-t.t)/1000*v.cw}
 size();
-</script></body></html>
+</script><style>
+#radarBtn{position:fixed;right:14px;bottom:14px;z-index:60;background:#16263f;color:#fff;border:2px solid #ffd166;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+#radar{position:fixed;z-index:61;background:linear-gradient(160deg,#101d33,#0b1424);color:#eaf2ff;border:1px solid #33507c;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.65);display:flex;flex-direction:column;overflow:hidden;min-width:300px;min-height:260px;max-width:96vw;max-height:92vh}
+#radarH{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:move;background:rgba(255,255,255,.05);user-select:none;touch-action:none}
+#radarH b{font-size:17px;letter-spacing:.02em}
+.rdot{width:10px;height:10px;border-radius:50%;background:#e5484d;display:inline-block}
+.rdot.ok{background:#30c48d}
+#radarH button{background:#1d3355;color:#fff;border:1px solid #3a5a8a;border-radius:8px;padding:4px 9px;cursor:pointer;font-weight:700}
+#radarB{padding:12px;overflow:auto;flex:1}
+.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rcard{background:rgba(70,110,180,.16);border:1px solid rgba(120,160,220,.25);border-radius:12px;padding:10px}
+.rcard small{display:block;color:#9db8dd;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.rcard b{font-size:21px}
+.rbar{display:flex;height:26px;border-radius:8px;overflow:hidden;margin:12px 0;font-weight:800;font-size:13px}
+.rbar i{display:flex;align-items:center;padding:0 8px;font-style:normal;white-space:nowrap;overflow:hidden}
+#rBuy{background:#12b886;color:#04241a}#rSell{background:#e5484d;color:#fff;justify-content:flex-end}
+.rrow{display:flex;justify-content:space-between;gap:10px;background:rgba(70,110,180,.16);border-radius:10px;padding:9px 11px}
+#rStatus{text-align:center;color:#b9cbe6;margin-top:12px;font-size:13px}
+#radarR{position:absolute;right:2px;bottom:2px;width:22px;height:22px;cursor:nwse-resize;color:#ffd166;font-size:16px;line-height:22px;text-align:center;touch-action:none}
+@media(max-width:560px){.rgrid{grid-template-columns:1fr}}
+</style>
+<button id="radarBtn" data-tip="Open the XRP 4-Source Radar popup.">📡 4-Source Radar</button>
+<div id="radar" role="dialog" aria-label="XRP 4-Source Radar">
+<div id="radarH"><b>XRP 4-Source Radar</b><span class="rdot" id="rdK" title="Kraken"></span><span class="rdot" id="rdB" title="Bitstamp"></span><span class="rdot" id="rdC" title="Coinbase"></span><span class="rdot" id="rdKal" title="Kalshi"></span><span style="flex:1"></span><button id="rBell" title="Alert at cutoff">🔔</button><button id="rClear">Clear</button><button id="rClose" title="Close">✕</button></div>
+<div id="radarB">
+<div class="rgrid">
+<div class="rcard" data-tip="Spot is Kraken XRP mid price (proxy, not RTI settlement). Strike is the live Kalshi KXXRP15M target."><small>Spot / Kalshi strike</small><b id="rSpot">–</b><div id="rStrike" style="color:#9db8dd">strike ○</div></div>
+<div class="rcard" data-tip="Time left in the current Kalshi 15-minute window. CUTOFF shows in the final 2 minutes."><small>15m contract clock</small><b id="rClock">–</b><div id="rWin" style="color:#9db8dd"></div></div>
+<div class="rcard" data-tip="Last 3 minutes on Kraken: rushed buying dollars minus rushed selling dollars, and that net as a percent of all rushed dollars. Current-window flow, not old cumulative."><small>3m spot CVD / net flow</small><b id="rCvd">warming up…</b></div>
+<div class="rcard" data-tip="Money waiting to sell divided by money waiting to buy within 1% of price, combined across Kraken, Bitstamp and Coinbase books. Over 1.00x Sell = more sell walls."><small>3-venue wall ratio</small><b id="rWall">○</b></div>
+</div>
+<div class="rbar"><i id="rBuy" style="width:50%">50%</i><i id="rSell" style="width:50%">50%</i></div>
+<div class="rrow"><span id="rAskWall">Ask wall ○</span><b id="rWallState" style="color:#30c48d">Walls ○</b></div>
+<div id="rStatus">Auto-started. Warming up 3m CVD &amp; order books…</div>
+<div style="color:#7f97b8;font-size:11px;text-align:center;margin-top:6px">Sources: Kraken · Bitstamp · Coinbase · Kalshi proxy · spot is proxy, not RTI · paper/display only</div>
+</div><div id="radarR">◢</div></div>
+<script>
+(function(){
+const R=$('radar'),BTN=$('radarBtn'),KEY='fdbmRadarV1';let st={x:Math.max(8,innerWidth-560),y:70,w:520,h:430,closed:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+function apply(){st.w=Math.min(Math.max(st.w,300),innerWidth*.96);st.h=Math.min(Math.max(st.h,260),innerHeight*.92);
+ st.x=Math.min(Math.max(st.x,0),Math.max(0,innerWidth-st.w));st.y=Math.min(Math.max(st.y,0),Math.max(0,innerHeight-60));
+ R.style.left=st.x+'px';R.style.top=st.y+'px';R.style.width=st.w+'px';R.style.height=st.h+'px';
+ R.style.display=st.closed?'none':'flex';BTN.style.display=st.closed?'block':'none'}
+apply();
+$('rClose').onclick=()=>{st.closed=true;save();apply()};
+BTN.onclick=()=>{st.closed=false;save();apply()};
+let clearT=0;$('rClear').onclick=()=>{clearT=Date.now()};
+let bell=false,alerted='';$('rBell').onclick=async()=>{bell=!bell;$('rBell').textContent=bell?'🔔✓':'🔔';
+ if(bell&&window.Notification&&Notification.permission==='default')try{await Notification.requestPermission()}catch(e){}};
+function drag(el,fn){el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();
+ const sx=e.clientX,sy=e.clientY,o={...st};el.setPointerCapture(e.pointerId);
+ const mv=ev=>{fn(o,ev.clientX-sx,ev.clientY-sy);apply()};
+ const up=()=>{el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);save()};
+ el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up)})}
+drag($('radarH'),(o,dx,dy)=>{st.x=o.x+dx;st.y=o.y+dy});
+drag($('radarR'),(o,dx,dy)=>{st.w=o.w+dx;st.h=o.h+dy});
+addEventListener('resize',apply);
+let cb=null,bs=null,kal=null,cbOk=0,bsOk=0,kalOk=0,prevWall=null,wallState='Walls ○',opened=Date.now();
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+async function books(){try{cb=await getJSON('https://api.exchange.coinbase.com/products/XRP-USD/book?level=2');cbOk=Date.now()}catch(e){}
+ try{bs=await getJSON('https://www.bitstamp.net/api/v2/order_book/xrpusd/');bsOk=Date.now()}catch(e){}}
+async function kalshi(){try{const j=await getJSON('https://kalshi-xrp-proxy.angelicadotperez.workers.dev/');
+ const ms=(j.markets||[]).filter(m=>m.floor_strike&&m.close_time).sort((a,b)=>new Date(a.close_time)-new Date(b.close_time));
+ kal=ms.find(m=>new Date(m.close_time)>new Date())||ms[0]||null;kalOk=Date.now()}catch(e){}}
+books();kalshi();setInterval(books,5000);setInterval(kalshi,15000);
+const depth=(bids,asks,mid)=>{let b=0,a=0,bw=[0,0],aw=[0,0];
+ for(const l of bids||[]){const p=+l[0],q=+l[1];if(p>=mid*.99)b+=p*q;if(p>=mid*.98&&p*q>bw[1])bw=[p,p*q]}
+ for(const l of asks||[]){const p=+l[0],q=+l[1];if(p<=mid*1.01)a+=p*q;if(p<=mid*1.02&&p*q>aw[1])aw=[p,p*q]}
+ return{b,a,bw,aw}};
+function tickR(){const now=Date.now(),mid=S.mid;
+ $('rdK').className='rdot'+(S.ready?' ok':'');$('rdB').className='rdot'+(bsOk&&now-bsOk<20000?' ok':'');
+ $('rdC').className='rdot'+(cbOk&&now-cbOk<20000?' ok':'');$('rdKal').className='rdot'+(kalOk&&now-kalOk<45000?' ok':'');
+ if(!mid){$('rStatus').textContent='Waiting for Kraken spot…';return}
+ $('rSpot').textContent='$'+fp(mid);
+ if(kal){const k=+kal.floor_strike,bp=(mid-k)/k*1e4,left=new Date(kal.close_time)-now;
+  $('rStrike').textContent='strike $'+fp(k)+' · '+(bp>=0?'+':'')+bp.toFixed(1)+'bp '+(bp>=0?'above ↑':'below ↓');
+  const s=Math.max(0,Math.round(left/1000)),mm=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+  $('rClock').textContent=mm+':'+ss+(s<=120?' CUTOFF':'');$('rClock').style.color=s<=120?'#ffb454':'';
+  $('rWin').textContent=kal.ticker||'KXXRP15M';
+  if(bell&&s<=120&&alerted!==kal.ticker){alerted=kal.ticker;
+   if(window.Notification&&Notification.permission==='granted')new Notification('Radar cutoff',{body:'Kalshi window final 2 minutes'});}}
+ else{$('rStrike').textContent='strike ○ unavailable';$('rClock').textContent='○'}
+ let net=0,gross=0;for(const t of S.tr){if(now-t.t<18e4&&t.t>clearT){const v=t.p*t.q;gross+=v;net+=(t.s==='buy'?1:-1)*v}}
+ const warm=Math.min(180,Math.round((now-Math.max(opened,clearT))/1000));
+ $('rCvd').textContent=gross?(net>=0?'+':'−')+fm(Math.abs(net))+' / '+(net>=0?'+':'−')+Math.abs(gross?net/gross*100:0).toFixed(2)+'%':'○';
+ $('rCvd').style.color=net>=0?'#30c48d':'#ff6b6b';
+ const parts=[['Kraken',depth([...S.b],[...S.a],mid)]];
+ if(cb)parts.push(['Coinbase',depth(cb.bids,cb.asks,mid)]);
+ if(bs)parts.push(['Bitstamp',depth(bs.bids,bs.asks,mid)]);
+ let B=0,A=0,aw=[0,0,'○'];for(const[n,d]of parts){B+=d.b;A+=d.a;if(d.aw[1]>aw[1])aw=[d.aw[0],d.aw[1],n]}
+ if(B&&A){const ratio=A/B,buy=B/(B+A)*100;
+  $('rWall').textContent=ratio.toFixed(2)+'x '+(ratio>=1?'Sell':'Buy');$('rWall').style.color=ratio>=1?'#ff6b6b':'#30c48d';
+  $('rBuy').style.width=buy+'%';$('rSell').style.width=(100-buy)+'%';
+  $('rBuy').textContent=buy.toFixed(0)+'% ($'+fm(B)+')';$('rSell').textContent='($'+fm(A)+') '+(100-buy).toFixed(0)+'%';
+  $('rAskWall').textContent='Ask Wall: $'+fm(aw[1])+' @ $'+fp(aw[0])+' ('+aw[2]+')';
+  if(prevWall&&now-prevWall.t>=8000){if(aw[1]<prevWall.v*.6){let tr=0;for(const t of S.tr)if(now-t.t<10000&&Math.abs(t.p-prevWall.p)<.0002&&t.s==='buy')tr+=t.p*t.q;
+     wallState=tr>prevWall.v*.25?'Wall eaten':'Wall pulled'}else wallState='Walls Steady';prevWall={t:now,v:aw[1],p:aw[0]}}
+  if(!prevWall)prevWall={t:now,v:aw[1],p:aw[0]};
+  $('rWallState').textContent=wallState;$('rWallState').style.color=wallState==='Walls Steady'?'#30c48d':'#ffb454';}
+ $('rStatus').textContent=warm<180?('Auto-started. Warming up 3m CVD & order books… '+warm+'/180s'):
+  'Live · '+parts.map(p=>p[0]).join(' + ')+(kal?' + Kalshi':' · Kalshi ○')+' · updated '+new Date().toLocaleTimeString([],{hour12:false});}
+setInterval(tickR,1000);tickR();
+})();
+</script>
+<script>document.getElementById('footprintBtn').onclick=function(){var w=window.open('https://xrp-footprint-chart.misopretty2.workers.dev/','xrpFootprint','popup=yes,width=1200,height=850,left=80,top=60,resizable=yes,scrollbars=yes');if(w)w.focus();else window.open('https://xrp-footprint-chart.misopretty2.workers.dev/','_blank')};</script>
+</body></html>
